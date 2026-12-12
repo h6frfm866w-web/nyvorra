@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://h6frfm866w-web.github.io/nyvorra/sitemap.xml
