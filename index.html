@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://img.shields.io; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://img.shields.io; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Nyvorra · Your own AI, on your own computer</title><meta name="description" content="Nyvorra is a free AI app for Windows and Mac that runs on your own computer: chat, code, pictures, songs, games and 3D models, private and offline."><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:title" content="Nyvorra · Your own AI, on your own computer"><meta property="og:description" content="Nyvorra is a free AI app for Windows and Mac that runs on your own computer: chat, code, pictures, songs, games and 3D models, private and offline."><meta property="og:image" content="https://h6frfm866w-web.github.io/nyvorra/icon.png">
@@ -7,7 +7,7 @@
 <nav><div class="wrap"><a class="brand" href="index.html"><img src="icon-192.png" alt="">Nyvorra</a>
 <div class="links"><a href="index.html#features">Features</a><a href="index.html#download">Download</a><a href="index.html#install">Install</a><a href="index.html#faq">FAQ</a><a href="index.html#editions">Access levels</a><a href="safety.html">Safety</a><a href="https://github.com/h6frfm866w-web/Orbit-Local-Ai">GitHub</a></div></div></nav>
 <header class="hero"><div class="wrap">
-<span class="badge"><i></i>Nyvorra v1.9 · Free · Windows &amp; Mac</span>
+<span class="badge" id="verBadge"><i></i>Nyvorra v1.9 · Free · Windows &amp; Mac</span>
 <h1>Your own AI,<br><span class="g">on your own computer.</span></h1>
 <p class="lead">Nyvorra chats, writes code, makes pictures, songs, games and 3D models, and builds apps. It runs on your PC or Mac, with free open AI models.</p>
 <div class="cta"><a class="btn go" href="#download">⬇ Download Nyvorra</a><a class="btn" href="https://github.com/h6frfm866w-web/Orbit-Local-Ai">View on GitHub</a><a class="btn kofi" href="https://ko-fi.com/voltbench">☕ Support on Ko-fi</a></div>
@@ -38,7 +38,8 @@ Nyvorra is free software made by one person, provided <b>as is, with no warranty
 <button class="btn go" data-dl="downloads/Nyvorra-Mac.zip" data-name="Nyvorra for Mac">⬇ Download for Mac</button>
 <p class="small" style="margin-top:10px">Nyvorra-Mac.zip · 0.5 MB<br>SHA-256: <code style="word-break:break-all">79e9b37b2178dfd9c7e367a58f8613f6c56140e7e76173bcea768b6bb3a94370</code></p></div>
 </div>
-<p class="small" style="margin-top:14px">Already have Nyvorra? It updates itself. To update by hand, download the <a href="downloads/Nyvorra-Update-4.11.0.zip">v1.9 update file</a> and in Nyvorra open Settings, Updates, Install an update file.</p>
+<p class="small" style="margin-top:14px">Already have Nyvorra? It updates itself. To update by hand, download the <a id="updLink" href="downloads/Nyvorra-Update-4.11.0.zip">v1.9 update file</a> and in Nyvorra open Settings, Updates, Install an update file.</p>
+<p class="small" id="ghCheck" style="margin-top:6px;opacity:.75">Checking GitHub for the newest version…</p>
 </div></section>
 
 <section id="install"><div class="wrap"><h2>How to install</h2><p class="sub">About 20 to 60 minutes, mostly downloading.</p>
@@ -93,6 +94,26 @@ document.getElementById('dlNo').onclick=()=>m.classList.remove('on');
 m.onclick=e=>{if(e.target===m)m.classList.remove('on')};
 y.onclick=()=>setTimeout(()=>m.classList.remove('on'),300);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')m.classList.remove('on')});
+</script><script>
+/* Checks GitHub for the newest Nyvorra, so this page always offers the latest version even when this copy
+   of the website (for example on Netlify) hasn't been re-uploaded. */
+(function(){
+  const SITE_VERSION = '4.11.0';
+  const FEED = 'https://raw.githubusercontent.com/h6frfm866w-web/Orbit-Local-Ai/main/latest.json';
+  const FILES = 'https://h6frfm866w-web.github.io/nyvorra/downloads/';
+  const out = document.getElementById('ghCheck');
+  const v = s => (String(s || '0').match(/\d+/g) || [0]).slice(0, 4).map(Number);
+  const newer = (a, b) => { const x = v(a), y = v(b); for (let i = 0; i < 4; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+  fetch(FEED + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+    const shown = d.display_version || d.version;
+    document.getElementById('verBadge').innerHTML = '<i></i>Nyvorra v' + shown + ' · Free · Windows &amp; Mac';
+    const upd = document.getElementById('updLink'); if (d.url){ upd.href = d.url; upd.textContent = 'v' + shown + ' update file'; }
+    if (newer(d.version, SITE_VERSION) || location.hostname !== 'h6frfm866w-web.github.io'){
+      document.querySelectorAll('[data-dl]').forEach(b => { b.dataset.dl = FILES + b.dataset.dl.split('/').pop(); });
+    }
+    out.textContent = 'Checked GitHub just now: the newest is Nyvorra v' + shown + (d.notes ? '. What\'s new: ' + String(d.notes).replace(/^Nyvorra v[0-9.]+:\s*/, '') : '.');
+  }).catch(() => { out.textContent = 'Couldn\'t reach GitHub to check for a newer version. The downloads here are v1.9.'; });
+})();
 </script><footer><div class="wrap"><div class="row">
 <a href="terms.html">Terms of use</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a><a href="safety.html">Safety &amp; warnings</a><a href="licences.html">Licences &amp; credits</a><a href="security.html">Security &amp; IP</a><a href="https://github.com/h6frfm866w-web/Orbit-Local-Ai">Source code</a><a href="https://github.com/h6frfm866w-web/Orbit-Local-Ai/issues/new?title=%5BFeedback%5D%20">Send feedback</a><a href="https://ko-fi.com/voltbench">Support on Ko-fi</a></div>
 <p>Nyvorra is free software under the MIT licence, provided <b>as is, with no warranty</b>. You use it at your own risk. AI answers and anything Nyvorra makes can be wrong: check before you rely on them.</p>
